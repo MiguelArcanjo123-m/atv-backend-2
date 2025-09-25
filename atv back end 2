@@ -1,0 +1,784 @@
+package com.exemplo.futebol.model;
+
+public class Jogador {
+    private String nome;
+    private String posicao;
+    private int idade;
+
+    public Jogador() {}
+
+    public Jogador(String nome, String posicao, int idade) {
+        this.nome = nome;
+        this.posicao = posicao;
+        this.idade = idade;
+    }
+
+    public String getNome() {
+        return nome;
+    }
+
+    public void setNome(String nome) {
+        this.nome = nome;
+    }
+
+    public String getPosicao() {
+        return posicao;
+    }
+
+    public void setPosicao(String posicao) {
+        this.posicao = posicao;
+    }
+
+    public int getIdade() {
+        return idade;
+    }
+
+    public void setIdade(int idade) {
+        this.idade = idade;
+    }
+}
+✅ 2. TimeService.java
+java
+Copiar código
+package com.exemplo.futebol.service;
+
+import com.exemplo.futebol.model.Jogador;
+import org.springframework.stereotype.Service;
+
+import javax.annotation.PostConstruct;
+import java.util.ArrayList;
+import java.util.List;
+
+@Service
+public class TimeService {
+
+    private final List<Jogador> jogadores = new ArrayList<>();
+
+    @PostConstruct
+    public void init() {
+        jogadores.add(new Jogador("João", "Goleiro", 28));
+        jogadores.add(new Jogador("Carlos", "Zagueiro", 30));
+        jogadores.add(new Jogador("Pedro", "Zagueiro", 27));
+        jogadores.add(new Jogador("Lucas", "Lateral Direito", 25));
+        jogadores.add(new Jogador("Marcos", "Lateral Esquerdo", 26));
+        jogadores.add(new Jogador("Rafael", "Volante", 29));
+        jogadores.add(new Jogador("Felipe", "Meia", 24));
+        jogadores.add(new Jogador("Bruno", "Meia", 23));
+        jogadores.add(new Jogador("Thiago", "Atacante", 22));
+        jogadores.add(new Jogador("André", "Atacante", 28));
+        jogadores.add(new Jogador("Daniel", "Centroavante", 31));
+        jogadores.add(new Jogador("Vitor", "Goleiro", 25));
+        jogadores.add(new Jogador("Henrique", "Zagueiro", 26));
+        jogadores.add(new Jogador("Diego", "Meia", 21));
+        jogadores.add(new Jogador("Eduardo", "Atacante", 27));
+        jogadores.add(new Jogador("Renan", "Volante", 28));
+    }
+
+    public List<Jogador> getTitulares() {
+        return jogadores.subList(0, 11);
+    }
+
+    public List<Jogador> getReservas() {
+        return jogadores.subList(11, jogadores.size());
+    }
+
+    public String substituirJogador(int posicao) {
+        if (posicao < 0 || posicao > 10) {
+            throw new IllegalArgumentException("Posição inválida. Deve estar entre 0 e 10.");
+        }
+
+        if (jogadores.size() <= 11) {
+            throw new IllegalStateException("Sem reservas disponíveis.");
+        }
+
+        Jogador reserva = jogadores.remove(11);
+        Jogador titular = jogadores.get(posicao);
+        jogadores.set(posicao, reserva);
+        jogadores.add(titular);
+
+        return titular.getNome() + " foi substituído por " + reserva.getNome();
+    }
+}
+✅ 3. TimeController.java
+java
+Copiar código
+package com.exemplo.futebol.controller;
+
+import com.exemplo.futebol.model.Jogador;
+import com.exemplo.futebol.service.TimeService;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.http.ResponseEntity;
+import org.springframework.web.bind.annotation.*;
+
+import java.util.List;
+
+@RestController
+public class TimeController {
+
+    @Autowired
+    private TimeService timeService;
+
+    @GetMapping("/principal")
+    public ResponseEntity<List<Jogador>> listarTitulares() {
+        return ResponseEntity.ok(timeService.getTitulares());
+    }
+
+    @GetMapping("/reservas")
+    public ResponseEntity<List<Jogador>> listarReservas() {
+        return ResponseEntity.ok(timeService.getReservas());
+    }
+
+    @PutMapping("/jogador/{posicao}")
+    public ResponseEntity<String> substituirJogador(@PathVariable int posicao) {
+        try {
+            String resultado = timeService.substituirJogador(posicao);
+            return ResponseEntity.ok(resultado);
+        } catch (IllegalArgumentException | IllegalStateException e) {
+            return ResponseEntity.badRequest().body(e.getMessage());
+        }
+    }
+}
+✅ 4. FutebolApplication.java
+java
+Copiar código
+package com.exemplo.futebol;
+
+import org.springframework.boot.SpringApplication;
+import org.springframework.boot.autoconfigure.SpringBootApplication;
+
+@SpringBootApplication
+public class FutebolApplication {
+
+    public static void main(String[] args) {
+        SpringApplication.run(FutebolApplication.class, args);
+    }
+}
+////////////////
+
+package com.exemplo.biblioteca.model;
+
+import java.util.UUID;
+
+public class Livro {
+    private UUID id;
+    private String titulo;
+    private String autor;
+
+    public Livro() {}
+
+    public Livro(UUID id, String titulo, String autor) {
+        this.id = id;
+        this.titulo = titulo;
+        this.autor = autor;
+    }
+
+    public UUID getId() {
+        return id;
+    }
+
+    public void setId(UUID id) {
+        this.id = id;
+    }
+
+    public String getTitulo() {
+        return titulo;
+    }
+
+    public void setTitulo(String titulo) {
+        this.titulo = titulo;
+    }
+
+    public String getAutor() {
+        return autor;
+    }
+
+    public void setAutor(String autor) {
+        this.autor = autor;
+    }
+}
+
+java
+Copiar código
+package com.exemplo.biblioteca.model;
+
+import java.time.LocalDate;
+import java.util.UUID;
+
+public class Emprestimo {
+    private UUID emprestimoId;
+    private UUID livroId;
+    private String usuarioId;
+    private LocalDate dataEmprestimo;
+
+    public Emprestimo() {}
+
+    public Emprestimo(UUID emprestimoId, UUID livroId, String usuarioId, LocalDate dataEmprestimo) {
+        this.emprestimoId = emprestimoId;
+        this.livroId = livroId;
+        this.usuarioId = usuarioId;
+        this.dataEmprestimo = dataEmprestimo;
+    }
+
+    public UUID getEmprestimoId() {
+        return emprestimoId;
+    }
+
+    public void setEmprestimoId(UUID emprestimoId) {
+        this.emprestimoId = emprestimoId;
+    }
+
+    public UUID getLivroId() {
+        return livroId;
+    }
+
+    public void setLivroId(UUID livroId) {
+        this.livroId = livroId;
+    }
+
+    public String getUsuarioId() {
+        return usuarioId;
+    }
+
+    public void setUsuarioId(String usuarioId) {
+        this.usuarioId = usuarioId;
+    }
+
+    public LocalDate getDataEmprestimo() {
+        return dataEmprestimo;
+    }
+
+    public void setDataEmprestimo(LocalDate dataEmprestimo) {
+        this.dataEmprestimo = dataEmprestimo;
+    }
+}
+
+java
+Copiar código
+package com.exemplo.biblioteca.service;
+
+import com.exemplo.biblioteca.model.Emprestimo;
+import com.exemplo.biblioteca.model.Livro;
+import org.springframework.stereotype.Service;
+
+import javax.annotation.PostConstruct;
+import java.time.LocalDate;
+import java.util.*;
+
+@Service
+public class BibliotecaService {
+
+    private final List<Livro> livrosDisponiveis = new ArrayList<>();
+    private final Map<UUID, Emprestimo> emprestimos = new HashMap<>();
+
+    @PostConstruct
+    public void init() {
+        livrosDisponiveis.add(new Livro(UUID.randomUUID(), "1984", "George Orwell"));
+        livrosDisponiveis.add(new Livro(UUID.randomUUID(), "Dom Casmurro", "Machado de Assis"));
+        livrosDisponiveis.add(new Livro(UUID.randomUUID(), "A Metamorfose", "Franz Kafka"));
+        livrosDisponiveis.add(new Livro(UUID.randomUUID(), "O Pequeno Príncipe", "Antoine de Saint-Exupéry"));
+        livrosDisponiveis.add(new Livro(UUID.randomUUID(), "O Hobbit", "J.R.R. Tolkien"));
+    }
+
+    public List<Livro> getLivrosDisponiveis() {
+        return livrosDisponiveis;
+    }
+
+    public List<Emprestimo> getEmprestimos() {
+        return new ArrayList<>(emprestimos.values());
+    }
+
+    public Emprestimo criarEmprestimo(UUID livroId, String usuarioId) {
+        Optional<Livro> livro = livrosDisponiveis.stream()
+                .filter(l -> l.getId().equals(livroId))
+                .findFirst();
+
+        if (livro.isEmpty()) {
+            throw new NoSuchElementException("Livro não encontrado ou já emprestado.");
+        }
+
+        livrosDisponiveis.remove(livro.get());
+
+        Emprestimo emprestimo = new Emprestimo(
+                UUID.randomUUID(),
+                livroId,
+                usuarioId,
+                LocalDate.now()
+        );
+
+        emprestimos.put(emprestimo.getEmprestimoId(), emprestimo);
+
+        return emprestimo;
+    }
+
+    public boolean devolverLivro(UUID emprestimoId) {
+        Emprestimo emprestimo = emprestimos.remove(emprestimoId);
+
+        if (emprestimo == null) {
+            return false;
+        }
+
+        Livro livro = new Livro(emprestimo.getLivroId(), "", "");
+        livrosDisponiveis.add(livro);
+
+        return true;
+    }
+}
+
+java
+Copiar código
+package com.exemplo.biblioteca.controller;
+
+import com.exemplo.biblioteca.model.Emprestimo;
+import com.exemplo.biblioteca.model.Livro;
+import com.exemplo.biblioteca.service.BibliotecaService;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.http.ResponseEntity;
+import org.springframework.web.bind.annotation.*;
+
+import java.util.*;
+
+@RestController
+public class BibliotecaController {
+
+    @Autowired
+    private BibliotecaService service;
+
+    @GetMapping("/livros")
+    public ResponseEntity<List<Livro>> getLivros() {
+        return ResponseEntity.ok(service.getLivrosDisponiveis());
+    }
+
+    @GetMapping("/emprestados")
+    public ResponseEntity<List<Emprestimo>> getEmprestimos() {
+        return ResponseEntity.ok(service.getEmprestimos());
+    }
+
+    @PostMapping("/emprestados")
+    public ResponseEntity<?> criarEmprestimo(@RequestBody Map<String, String> body) {
+        try {
+            UUID livroId = UUID.fromString(body.get("livroId"));
+            String usuarioId = body.get("usuarioId");
+            Emprestimo emprestimo = service.criarEmprestimo(livroId, usuarioId);
+            return ResponseEntity.ok(emprestimo);
+        } catch (Exception e) {
+            return ResponseEntity.badRequest().body(e.getMessage());
+        }
+    }
+
+    @DeleteMapping("/emprestados/{emprestimoId}")
+    public ResponseEntity<String> devolverLivro(@PathVariable UUID emprestimoId) {
+        boolean sucesso = service.devolverLivro(emprestimoId);
+        if (sucesso) {
+            return ResponseEntity.ok("Livro devolvido com sucesso.");
+        } else {
+            return ResponseEntity.badRequest().body("Empréstimo não encontrado.");
+        }
+    }
+}
+
+
+package com.exemplo.biblioteca;
+
+import org.springframework.boot.SpringApplication;
+import org.springframework.boot.autoconfigure.SpringBootApplication;
+
+@SpringBootApplication
+public class BibliotecaApplication {
+    public static void main(String[] args) {
+        SpringApplication.run(BibliotecaApplication.class, args);
+    }
+}
+//////////////////////////////
+
+
+package com.exemplo.rede;
+
+import org.springframework.boot.SpringApplication;
+import org.springframework.boot.autoconfigure.SpringBootApplication;
+
+@SpringBootApplication
+public class RedeSocialApplication {
+    public static void main(String[] args) {
+        SpringApplication.run(RedeSocialApplication.class, args);
+    }
+}
+
+java
+Copiar código
+package com.exemplo.rede.model;
+
+import java.util.ArrayList;
+import java.util.List;
+import java.util.UUID;
+
+public class Usuario {
+    private UUID id;
+    private String nome;
+    private String email;
+    private List<Tweet> tweets = new ArrayList<>();
+
+    public Usuario(String nome, String email) {
+        this.id = UUID.randomUUID();
+        this.nome = nome;
+        this.email = email;
+    }
+
+    public UUID getId() {
+        return id;
+    }
+
+    public String getNome() {
+        return nome;
+    }
+
+    public String getEmail() {
+        return email;
+    }
+
+    public List<Tweet> getTweets() {
+        return tweets;
+    }
+}
+
+java
+Copiar código
+package com.exemplo.rede.model;
+
+import java.time.LocalDateTime;
+import java.util.UUID;
+
+public class Tweet {
+    private UUID tweetId;
+    private String mensagem;
+    private boolean editado;
+    private LocalDateTime dataCriacao;
+
+    public Tweet(String mensagem) {
+        this.tweetId = UUID.randomUUID();
+        this.mensagem = mensagem;
+        this.editado = false;
+        this.dataCriacao = LocalDateTime.now();
+    }
+
+    public UUID getTweetId() {
+        return tweetId;
+    }
+
+    public String getMensagem() {
+        return mensagem;
+    }
+
+    public void setMensagem(String mensagem) {
+        this.mensagem = mensagem;
+    }
+
+    public boolean isEditado() {
+        return editado;
+    }
+
+    public void setEditado(boolean editado) {
+        this.editado = editado;
+    }
+
+    public LocalDateTime getDataCriacao() {
+        return dataCriacao;
+    }
+}
+
+java
+Copiar código
+package com.exemplo.rede.service;
+
+import com.exemplo.rede.model.Tweet;
+import com.exemplo.rede.model.Usuario;
+import org.springframework.stereotype.Service;
+
+import java.util.*;
+
+@Service
+public class UsuarioService {
+    private List<Usuario> usuarios = new ArrayList<>();
+
+    public UsuarioService() {
+     
+        usuarios.add(new Usuario("Alice", "alice@email.com"));
+        usuarios.add(new Usuario("Bob", "bob@email.com"));
+    }
+
+    public List<Usuario> listarUsuarios() {
+        return usuarios;
+    }
+
+    public Optional<Usuario> buscarUsuario(UUID id) {
+        return usuarios.stream()
+                .filter(u -> u.getId().equals(id))
+                .findFirst();
+    }
+
+    public List<Tweet> listarTweets(UUID usuarioId) {
+        return buscarUsuario(usuarioId)
+                .map(Usuario::getTweets)
+                .orElse(Collections.emptyList());
+    }
+
+    public Tweet criarTweet(UUID usuarioId, String mensagem) {
+        Usuario usuario = buscarUsuario(usuarioId)
+                .orElseThrow(() -> new NoSuchElementException("Usuário não encontrado"));
+        Tweet tweet = new Tweet(mensagem);
+        usuario.getTweets().add(tweet);
+        return tweet;
+    }
+
+    public Tweet atualizarTweet(UUID usuarioId, UUID tweetId, String novaMensagem) {
+        Usuario usuario = buscarUsuario(usuarioId)
+                .orElseThrow(() -> new NoSuchElementException("Usuário não encontrado"));
+        Tweet tweet = usuario.getTweets().stream()
+                .filter(t -> t.getTweetId().equals(tweetId))
+                .findFirst()
+                .orElseThrow(() -> new NoSuchElementException("Tweet não encontrado"));
+        tweet.setMensagem(novaMensagem);
+        tweet.setEditado(true);
+        return tweet;
+    }
+
+    public void removerTweet(UUID usuarioId, UUID tweetId) {
+        Usuario usuario = buscarUsuario(usuarioId)
+                .orElseThrow(() -> new NoSuchElementException("Usuário não encontrado"));
+        usuario.getTweets().removeIf(t -> t.getTweetId().equals(tweetId));
+    }
+}
+
+//////////////////////////////////
+
+ackage com.exemplo.cinema;
+
+import org.springframework.boot.SpringApplication;
+import org.springframework.boot.autoconfigure.SpringBootApplication;
+
+@SpringBootApplication
+public class CinemaApplication {
+    public static void main(String[] args) {
+        SpringApplication.run(CinemaApplication.class, args);
+    }
+}
+model/Filme.java
+java
+Copiar código
+package com.exemplo.cinema.model;
+
+import java.util.ArrayList;
+import java.util.List;
+import java.util.UUID;
+
+public class Filme {
+    private UUID id;
+    private String titulo;
+    private String genero;
+    private int capacidade;
+    private int assentosOcupados;
+    private List<Ingresso> ingressos = new ArrayList<>();
+
+    public Filme(String titulo, String genero, int capacidade) {
+        this.id = UUID.randomUUID();
+        this.titulo = titulo;
+        this.genero = genero;
+        this.capacidade = capacidade;
+        this.assentosOcupados = 0;
+    }
+
+    public UUID getId() {
+        return id;
+    }
+
+    public String getTitulo() {
+        return titulo;
+    }
+
+    public void setTitulo(String titulo) {
+        this.titulo = titulo;
+    }
+
+    public String getGenero() {
+        return genero;
+    }
+
+    public void setGenero(String genero) {
+        this.genero = genero;
+    }
+
+    public int getCapacidade() {
+        return capacidade;
+    }
+
+    public void setCapacidade(int capacidade) {
+        this.capacidade = capacidade;
+    }
+
+    public int getAssentosOcupados() {
+        return assentosOcupados;
+    }
+
+    public void setAssentosOcupados(int assentosOcupados) {
+        this.assentosOcupados = assentosOcupados;
+    }
+
+    public List<Ingresso> getIngressos() {
+        return ingressos;
+    }
+}
+///////////////////////////////////////////////////
+
+package com.exemplo.cinema.model;
+
+import java.util.UUID;
+
+public class Ingresso {
+    private UUID ingressoId;
+    private UUID filmeId;
+    private int assentoNumero;
+
+    public Ingresso(UUID filmeId, int assentoNumero) {
+        this.ingressoId = UUID.randomUUID();
+        this.filmeId = filmeId;
+        this.assentoNumero = assentoNumero;
+    }
+
+    public UUID getIngressoId() {
+        return ingressoId;
+    }
+
+    public UUID getFilmeId() {
+        return filmeId;
+    }
+
+    public int getAssentoNumero() {
+        return assentoNumero;
+    }
+}
+
+java
+Copiar código
+package com.exemplo.cinema.service;
+
+import com.exemplo.cinema.model.Filme;
+import com.exemplo.cinema.model.Ingresso;
+import org.springframework.stereotype.Service;
+
+import java.util.*;
+
+@Service
+public class FilmeService {
+    private List<Filme> filmes = new ArrayList<>();
+
+    public List<Filme> listarFilmes() {
+        return filmes;
+    }
+
+    public Filme criarFilme(String titulo, String genero, int capacidade) {
+        Filme filme = new Filme(titulo, genero, capacidade);
+        filmes.add(filme);
+        return filme;
+    }
+
+    public Filme atualizarFilme(UUID id, String titulo, String genero, Integer capacidade) {
+        Filme filme = buscarFilme(id);
+        if (titulo != null) filme.setTitulo(titulo);
+        if (genero != null) filme.setGenero(genero);
+        if (capacidade != null) filme.setCapacidade(capacidade);
+        return filme;
+    }
+
+    public void deletarFilme(UUID id) {
+        filmes.removeIf(f -> f.getId().equals(id));
+    }
+
+    public Filme buscarFilme(UUID id) {
+        return filmes.stream()
+                .filter(f -> f.getId().equals(id))
+                .findFirst()
+                .orElseThrow(() -> new NoSuchElementException("Filme não encontrado"));
+    }
+
+    public Ingresso comprarIngresso(UUID filmeId) {
+        Filme filme = buscarFilme(filmeId);
+        if (filme.getAssentosOcupados() >= filme.getCapacidade()) {
+            throw new IllegalStateException("Capacidade esgotada!");
+        }
+        int assentoNumero = filme.getAssentosOcupados() + 1;
+        Ingresso ingresso = new Ingresso(filmeId, assentoNumero);
+        filme.getIngressos().add(ingresso);
+        filme.setAssentosOcupados(filme.getAssentosOcupados() + 1);
+        return ingresso;
+    }
+
+    public void devolverIngresso(UUID filmeId, UUID ingressoId) {
+        Filme filme = buscarFilme(filmeId);
+        boolean removido = filme.getIngressos().removeIf(i -> i.getIngressoId().equals(ingressoId));
+        if (removido) {
+            filme.setAssentosOcupados(filme.getAssentosOcupados() - 1);
+        } else {
+            throw new NoSuchElementException("Ingresso não encontrado");
+        }
+    }
+}
+controller/FilmeController.java
+java
+Copiar código
+package com.exemplo.cinema.controller;
+
+import com.exemplo.cinema.model.Filme;
+import com.exemplo.cinema.model.Ingresso;
+import com.exemplo.cinema.service.FilmeService;
+import org.springframework.http.ResponseEntity;
+import org.springframework.web.bind.annotation.*;
+
+
+
+@RestController
+@RequestMapping("/filmes")
+public class FilmeController {
+
+    private final FilmeService filmeService;
+
+    public FilmeController(FilmeService filmeService) {
+        this.filmeService = filmeService;
+    }
+
+    @GetMapping
+    public List<Filme> listarFilmes() {
+        return filmeService.listarFilmes();
+    }
+
+    @PostMapping
+    public ResponseEntity<Filme> criarFilme(@RequestBody Map<String, Object> body) {
+        String titulo = (String) body.get("titulo");
+        String genero = (String) body.get("genero");
+        int capacidade = (Integer) body.get("capacidade");
+        return ResponseEntity.ok(filmeService.criarFilme(titulo, genero, capacidade));
+    }
+
+    @PatchMapping("/{id}")
+    public ResponseEntity<Filme> atualizarFilme(@PathVariable UUID id, @RequestBody Map<String, Object> body) {
+        String titulo = (String) body.get("titulo");
+        String genero = (String) body.get("genero");
+        Integer capacidade = (Integer) body.get("capacidade");
+        return ResponseEntity.ok(filmeService.atualizarFilme(id, titulo, genero, capacidade));
+    }
+
+    @DeleteMapping("/{id}")
+    public ResponseEntity<Void> deletarFilme(@PathVariable UUID id) {
+        filmeService.deletarFilme(id);
+        return ResponseEntity.noContent().build();
+    }
+
+    @PostMapping("/{id}/ingressos")
+    public ResponseEntity<Ingresso> comprarIngresso(@PathVariable UUID id) {
+        return ResponseEntity.ok(filmeService.comprarIngresso(id));
+    }
+
+    @DeleteMapping("/{id}/ingressos/{ingressoId}")
+    public ResponseEntity<Void> devolverIngresso(@PathVariable UUID id, @PathVariable UUID ingressoId) {
+        filmeService.devolverIngresso(id, ingressoId);
+        return ResponseEntity.noContent().build();
+    }
+}
